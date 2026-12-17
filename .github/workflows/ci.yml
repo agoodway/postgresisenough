@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Astro's file loader logs YAML errors but still builds, so parse the
+      # content files with the same parser (js-yaml) and fail on any error.
+      - name: Parse content YAML
+        run: |
+          node --input-type=module -e '
+            import { createRequire } from "node:module";
+            import { readFileSync, readdirSync } from "node:fs";
+            const require = createRequire(import.meta.url);
+            const yaml = createRequire(require.resolve("astro/package.json"))("js-yaml");
+            let failed = false;
+            for (const name of readdirSync("src/content").filter((f) => f.endsWith(".yaml"))) {
+              const file = `src/content/${name}`;
+              try {
+                const data = yaml.load(readFileSync(file, "utf8"));
+                if (!Array.isArray(data) || data.length === 0) throw new Error("expected a non-empty list");
+                console.log(`${file}: ${data.length} entries`);
+              } catch (error) {
+                console.error(`::error file=${file}::${error.message}`);
+                failed = true;
+              }
+            }
+            process.exit(failed ? 1 : 0);
+          '
+
+      - run: pnpm check
+
+      - name: Build
+        run: |
+          set -o pipefail
+          pnpm build 2>&1 | tee build.log
+          if grep -E '\[file-loader\] Error|does not exist or is empty' build.log; then
+            echo "::error::Build logged content collection errors"
+            exit 1
+          fi
+
+      - name: Check /tools lists every tool
+        run: |
+          expected=$(grep -c '^- id:' src/content/tools.yaml)
+          rendered=$(grep -o 'data-tool-type=' dist/tools/index.html | wc -l)
+          echo "tools.yaml: $expected, /tools: $rendered"
+          if [ "$rendered" -eq 0 ] || [ "$rendered" -ne "$expected" ]; then
+            echo "::error::/tools rendered $rendered of $expected tools"
+            exit 1
+          fi
