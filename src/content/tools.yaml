@@ -168,6 +168,14 @@
   replaces: [External ML services]
   toolType: extension
 
+- id: pg-jev
+  name: pg-jev
+  description: Filter, rank, and classify rows with plain-language conditions in SQL using TypeSafe's Jev model, with no embeddings, vector column, or index
+  problem: Need to filter or classify rows with semantic, plain-language conditions?
+  category: vectors
+  url: https://github.com/realZachi/pg-jev
+  toolType: extension
+
 # Time-Series
 - id: timescaledb
   name: TimescaleDB
