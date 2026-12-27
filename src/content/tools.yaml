@@ -806,6 +806,14 @@
   url: https://github.com/crystaldba/postgres-mcp
   toolType: software
 
+- id: postgres-steward-mcp
+  name: Postgres Steward
+  description: MCP server for production databases, read-only by default, with slow queries, hypothetical indexes, lock chains, health checks, and a script for a role that reads only the tables you open
+  problem: Need to let an AI agent look into your production database?
+  category: tooling
+  url: https://github.com/a-lafon/postgres-steward-mcp
+  toolType: software
+
 - id: pgassistant
   name: PGAssistant
   description: pgAssistant is an open-source tool designed to help developers understand and optimize PostgreSQL database performance by using AI-powered insights or ... not.
