@@ -93,3 +93,10 @@
   url: https://layerbase.com/db/postgresql
   logo: /logos/layerbase.svg
   features: [Scale-to-zero, Database branching, Flat pricing, pgvector, PostGIS, pg_cron]
+
+- id: armordb
+  name: ArmorDB
+  description: Managed Postgres 17 in Austria for small projects, with flat monthly plans and databases that never pause
+  url: https://armordb.org
+  logo: /logos/armordb.png
+  features: [Flat pricing, Never pauses, PgBouncer, PostGIS]
